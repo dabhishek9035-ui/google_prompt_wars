@@ -1,0 +1,93 @@
+@import "tailwindcss";
+
+@theme {
+  /* Warm editorial palette */
+  --color-ivory-50: #fdfbf7;
+  --color-ivory-100: #f7f2ea;
+  --color-ivory-200: #ece4d6;
+  --color-ivory-300: #ddd2bd;
+
+  --color-plum-50: #f6eef3;
+  --color-plum-100: #ecdbe6;
+  --color-plum-200: #d9b9cc;
+  --color-plum-300: #c396ad;
+  --color-plum-500: #8a5f7b;
+  --color-plum-600: #6f4662;
+  --color-plum-700: #583551;
+  --color-plum-800: #452740;
+  --color-plum-900: #341b30;
+  --color-plum-950: #22101e;
+
+  --color-sage-50: #f2f5ef;
+  --color-sage-100: #e4ebdf;
+  --color-sage-200: #cbd8c2;
+  --color-sage-500: #7c8f6f;
+  --color-sage-600: #64775a;
+  --color-sage-700: #4f6047;
+
+  --color-gold-50: #fbf6e8;
+  --color-gold-100: #f5ebcb;
+  --color-gold-500: #c9a227;
+  --color-gold-600: #a9871f;
+  --color-gold-700: #86691a;
+
+  --color-clay-100: #f9e5dc;
+  --color-clay-600: #c25b31;
+  --color-clay-700: #9d431f;
+
+  --color-wine-100: #f7e2e7;
+  --color-wine-600: #a63a56;
+  --color-wine-700: #8a2a44;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Iowan Old Style", Georgia, "Times New Roman", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-ivory-50);
+  color: var(--color-plum-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-plum-700);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* Decorative paper grain, CSS-only (no image assets) */
+.grain {
+  background-image:
+    radial-gradient(ellipse at top left, rgba(201, 162, 39, 0.08), transparent 55%),
+    radial-gradient(ellipse at bottom right, rgba(124, 143, 111, 0.1), transparent 55%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print: hide app chrome, show the report cleanly */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .print-break-avoid {
+    break-inside: avoid;
+  }
+}
