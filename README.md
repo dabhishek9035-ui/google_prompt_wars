@@ -8,6 +8,21 @@ GatherWise helps you plan weddings, birthdays, anniversaries, college events and
 
 > Everything monetary and every date in GatherWise is computed by tested application code. The AI contributes structure and reasoning — never arithmetic.
 
+## Quick start
+
+Requires **Node.js 20+**. No API key or configuration is needed — the app runs in a clearly-labeled demo mode out of the box.
+
+```bash
+git clone <your-repo-url> gatherwise   # or download and extract
+cd gatherwise
+npm install
+npm run dev
+```
+
+Then open **http://localhost:3000**. To enable live AI, copy `.env.example` to `.env.local`, add your `GEMINI_API_KEY` (get one free at [Google AI Studio](https://aistudio.google.com/apikey)), and restart the dev server.
+
+All commands (build, lint, typecheck, tests): see **Scripts** below.
+
 ---
 
 ## Features
@@ -71,6 +86,8 @@ Assistant:  POST /api/chat  ◀── compact ChatPlanContext + recent messages
             (AI reply or rule-based demo reply; optional structured
              proposal rendered as a preview card, applied only on click)
 ```
+
+**Where is the backend?** It's the Next.js server itself — there is no separate Express service or database process to run. Server-side code lives in route handlers (`app/api/plan/route.ts`, `app/api/chat/route.ts`, Node.js runtime) and everything under `lib/ai/` that they import. The server is what rate-limits requests, validates payloads with Zod, reads `GEMINI_API_KEY` from environment variables, calls Gemini, and validates its output — none of that exists in the browser bundle. When you run `npm run dev` (or deploy to Vercel), you start this server. Plans are stored in the browser's localStorage by design (no account, no database for the MVP); if real cloud persistence is added later, that's when a database service would join the architecture.
 
 Key source layout:
 
