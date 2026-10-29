@@ -35,7 +35,7 @@ GatherWise helps you plan weddings, birthdays, anniversaries, college events and
 | Dates | Deterministic UTC-based date-only math + date-fns formatting |
 | Charts | Recharts (donut of planned allocation, dynamically imported) |
 | State | React context + reducers in `PlanProvider`, debounced localStorage persistence |
-| Testing | Vitest + React Testing Library (113 tests), Playwright (E2E journey) |
+| Testing | Vitest + React Testing Library (113 tests), Playwright (E2E journey against the production build) |
 
 ## Architecture & data flow
 
@@ -127,7 +127,7 @@ Get a Gemini API key at [Google AI Studio](https://aistudio.google.com/apikey). 
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | Vitest suite (113 tests) |
 | `npm run test:watch` | Vitest in watch mode |
-| `npm run test:e2e` | Playwright journey (needs `npx playwright install chromium`) |
+| `npm run test:e2e` | Playwright journey (uses system Chrome via `channel: "chrome"`; on machines without Chrome, run `npx playwright install chromium` and drop the channel option) |
 | `npm run check` | lint + typecheck + test + build |
 
 ## Environment variables
@@ -153,9 +153,9 @@ Never commit `.env.local`. Only `.env.example` (placeholders) is in the repo.
 ## Testing
 
 - **113 Vitest tests** cover: allocation reconciliation and rounding dust, invalid-weight rejection, planned-vs-actual separation, date math across month/year/leap boundaries, overdue logic, dependency cycles, replanning for budget/guest/date changes, schema validation of briefs/drafts/storage, localStorage corruption tolerance, API routes (demo mode, invalid input, oversize, rate limits, AI-failure fallback), prompt construction, plan health, template/assembly invariants, and component behavior (budget recalculation, task completion, wizard validation, assistant proposal preview → apply).
-- **Playwright E2E** (`tests/e2e/planning-journey.spec.ts`) walks landing → wizard → generated workspace → budget edit → task completion → assistant proposal → reload persistence, in demo mode.
+- **Playwright E2E** (`tests/e2e/planning-journey.spec.ts`) walks landing → wizard → generated workspace → budget edit → task completion → assistant proposal → reload persistence, against the **production build** in demo mode.
 
-Latest local run: `113 passed (113)`, lint clean, typecheck clean, `next build` succeeded.
+Latest local run: `113 passed (113)` (Vitest), `2 passed (2)` (Playwright), lint clean, typecheck clean, `next build` succeeded.
 
 ## Security & privacy notes
 

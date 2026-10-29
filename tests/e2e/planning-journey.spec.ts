@@ -37,7 +37,7 @@ test("create an event, explore the plan, edit the budget, and survive a reload",
 
   // Workspace loads with the generated plan (demo mode template).
   await expect(page.getByRole("heading", { name: "Diwali Community Night" })).toBeVisible();
-  await expect(page.getByText("Template plan (demo mode)")).toBeVisible();
+  await expect(page.getByText("Template plan (demo mode)").first()).toBeVisible();
   await expect(page.getByText(/150 guests/).first()).toBeVisible();
 
   // Budget: percentages reconcile to 100 and planned amounts reconcile to ₹1,20,000.

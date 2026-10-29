@@ -41,7 +41,27 @@ const nextConfig: NextConfig = {
   // confuse output file tracing.
   outputFileTracingRoot: path.join(__dirname),
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    // Development needs 'unsafe-eval' for webpack/HMR runtime scripts;
+    // production builds do not.
+    const isDev = process.env.NODE_ENV !== "production";
+    const csp = [
+      "default-src 'self'",
+      `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data:",
+      "font-src 'self' data:",
+      "connect-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+      "frame-ancestors 'none'",
+    ].join("; ");
+    return [
+      {
+        source: "/(.*)",
+        headers: [...securityHeaders.filter((h) => h.key !== "Content-Security-Policy"), { key: "Content-Security-Policy", value: csp }],
+      },
+    ];
   },
 };
 

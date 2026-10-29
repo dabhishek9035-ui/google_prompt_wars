@@ -3,7 +3,11 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * End-to-end tests run against the dev server in demo mode (no GEMINI_API_KEY
  * required): the /api/plan route returns a clearly-labeled template plan.
- * Install the browser binary once with: npx playwright install chromium
+ *
+ * Uses the system-installed Chrome via `channel: "chrome"` so no browser
+ * download is needed. On machines without Chrome, install the bundled
+ * Chromium with `npx playwright install chromium` and remove the channel
+ * option.
  */
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -15,11 +19,14 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:3100",
     trace: "retain-on-failure",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
+  ],
   webServer: {
-    command: "npm run dev -- --port 3100",
+    // Tests exercise the production build (truest CSP + behavior).
+    command: "npm run build && npm run start -- --port 3100",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: true,
-    timeout: 120_000,
+    timeout: 240_000,
   },
 });

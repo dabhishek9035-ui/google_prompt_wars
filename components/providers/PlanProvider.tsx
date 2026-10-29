@@ -97,6 +97,11 @@ export function PlanProvider({
   }, []);
 
   // Debounced persistence: only plan data is persisted — never API keys.
+  const planRef = useRef(plan);
+  useEffect(() => {
+    planRef.current = plan;
+  }, [plan]);
+
   useEffect(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => savePlan(plan), 400);
@@ -104,6 +109,22 @@ export function PlanProvider({
       if (saveTimer.current) clearTimeout(saveTimer.current);
     };
   }, [plan]);
+
+  // Flush pending edits when the page is hidden, reloaded or the provider
+  // unmounts — a fast reload after an edit must never lose it.
+  useEffect(() => {
+    const flush = () => savePlan(planRef.current);
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    window.addEventListener("pagehide", flush);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      document.removeEventListener("visibilitychange", onVisibility);
+      flush();
+    };
+  }, []);
 
   const dismissChangeNotes = useCallback(() => setChangeNotes([]), []);
 
