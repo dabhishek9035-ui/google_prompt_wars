@@ -14,6 +14,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { SamplePlanButton } from "@/components/landing/SamplePlanButton";
+import { Atmosphere } from "@/components/atmosphere/Atmosphere";
+import { Reveal } from "@/components/atmosphere/Reveal";
 import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = {
@@ -80,15 +82,18 @@ export default function LandingPage() {
 
       <main id="main-content">
         {/* Hero */}
-        <section className="grain border-b border-ivory-200">
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
-            <div>
+        <section className="grain relative overflow-hidden border-b border-ivory-200">
+          <Atmosphere variant="hero" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+            <div className="relative">
+              <div className="hero-scrim pointer-events-none absolute -inset-x-8 -inset-y-10 -z-10 hidden lg:block" />
               <Badge tone="gold" className="mb-5">
                 <Sparkles aria-hidden className="h-3.5 w-3.5" />
                 AI-assisted, constraint-aware planning
               </Badge>
               <h1 className="font-serif text-4xl font-semibold leading-tight text-plum-950 sm:text-5xl">
-                Your event, thoughtfully planned.
+                Your event,{" "}
+                <span className="text-plum-600">thoughtfully planned.</span>
               </h1>
               <p className="mt-4 max-w-xl text-lg leading-relaxed text-plum-700">
                 Turn a date, a guest count and a budget into a plan you can actually use — a
@@ -113,7 +118,7 @@ export default function LandingPage() {
 
             {/* Static, CSS-only product preview */}
             <div aria-hidden className="hidden lg:block">
-              <div className="rotate-1 rounded-2xl border border-ivory-200 bg-white p-5 shadow-[0_18px_40px_-20px_rgba(52,27,48,0.35)]">
+              <div className="lift rotate-1 rounded-2xl border border-ivory-200 bg-white/95 p-5 shadow-[0_18px_40px_-20px_rgba(52,27,48,0.35)] backdrop-blur-sm">
                 <div className="flex items-center justify-between">
                   <p className="font-serif text-base font-semibold text-plum-900">Aarav&apos;s 30th Birthday</p>
                   <Badge tone="sage">42 days to go</Badge>
@@ -179,14 +184,16 @@ export default function LandingPage() {
             invented by a model.
           </p>
           <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <li key={f.title} className="rounded-xl border border-ivory-200 bg-white p-5">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-plum-50 text-plum-700">
-                  {f.icon}
-                </span>
-                <h3 className="mt-3 font-serif text-lg font-semibold text-plum-900">{f.title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-plum-700">{f.body}</p>
-              </li>
+            {FEATURES.map((f, i) => (
+              <Reveal key={f.title} delay={(i % 3) * 70}>
+                <li className="lift h-full rounded-xl border border-ivory-200 bg-white p-5">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-plum-50 text-plum-700">
+                    {f.icon}
+                  </span>
+                  <h3 className="mt-3 font-serif text-lg font-semibold text-plum-900">{f.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-plum-700">{f.body}</p>
+                </li>
+              </Reveal>
             ))}
           </ul>
         </section>
@@ -213,16 +220,18 @@ export default function LandingPage() {
                   body: "Move the budget, add guests, shift the date — see what breaks, what it costs and what to do first. Export or print when you're ready.",
                 },
               ].map((step, i) => (
-                <li key={step.title} className="relative">
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-ivory-50/10 text-gold-500">
-                    {step.icon}
-                  </span>
-                  <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-gold-500">
-                    Step {i + 1}
-                  </p>
-                  <h3 className="mt-1 font-serif text-xl font-semibold text-ivory-50">{step.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ivory-200">{step.body}</p>
-                </li>
+                <Reveal key={step.title} delay={i * 90}>
+                  <li className="relative">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-ivory-50/10 text-gold-500">
+                      {step.icon}
+                    </span>
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-gold-500">
+                      Step {i + 1}
+                    </p>
+                    <h3 className="mt-1 font-serif text-xl font-semibold text-ivory-50">{step.title}</h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ivory-200">{step.body}</p>
+                  </li>
+                </Reveal>
               ))}
             </ol>
             <div className="mt-12">
@@ -239,7 +248,8 @@ export default function LandingPage() {
 
         {/* Honesty note */}
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-          <div className="rounded-xl border border-ivory-200 bg-white p-5 text-sm leading-relaxed text-plum-700">
+          <Reveal>
+            <div className="rounded-xl border border-ivory-200 bg-white p-5 text-sm leading-relaxed text-plum-700">
             <strong className="text-plum-900">What GatherWise doesn&apos;t do:</strong> it never
             claims to have contacted vendors, checked live availability, or verified prices.
             All costs are planning estimates — record real quotes in the vendor tracker as you
@@ -248,6 +258,7 @@ export default function LandingPage() {
             plan. Without an API key, GatherWise runs in a clearly-labeled demo mode built from
             its own templates.
           </div>
+          </Reveal>
         </section>
       </main>
 

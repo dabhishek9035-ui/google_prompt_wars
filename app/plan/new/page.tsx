@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { WizardForm } from "@/components/wizard/WizardForm";
+import { Atmosphere } from "@/components/atmosphere/Atmosphere";
 
 export const metadata: Metadata = {
   title: "Plan a new event",
@@ -9,8 +10,11 @@ export const metadata: Metadata = {
 export default function NewPlanPage() {
   return (
     <div className="min-h-screen">
-      <main id="main-content" className="grain min-h-screen">
-        <WizardForm />
+      <main id="main-content" className="grain relative min-h-screen overflow-hidden">
+        <Atmosphere variant="calm" />
+        <div className="relative">
+          <WizardForm />
+        </div>
       </main>
     </div>
   );

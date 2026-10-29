@@ -78,6 +78,156 @@ body {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Atmosphere: layered CSS/SVG depth (skill-informed, no WebGL).        */
+/* Layers: directional glow + drifting blobs (far), rising specks       */
+/* (near). Parallax offsets arrive as --px/--py custom properties set   */
+/* by a damped rAF loop in Atmosphere.tsx; transforms only, so all      */
+/* animation is GPU-composited and cheap.                               */
+/* ------------------------------------------------------------------ */
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.atmosphere-far,
+.atmosphere-near {
+  position: absolute;
+  inset: -6%;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  will-change: transform;
+}
+
+.glow-sun {
+  position: absolute;
+  top: -22%;
+  right: -8%;
+  width: 48rem;
+  height: 48rem;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(201, 162, 39, 0.2),
+    rgba(201, 162, 39, 0.06) 45%,
+    transparent 70%
+  );
+}
+
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+}
+.blob-a {
+  top: 6%;
+  left: -14%;
+  width: 40rem;
+  height: 40rem;
+  background: rgba(138, 95, 123, 0.14);
+  animation: drift-a 22s ease-in-out infinite alternate;
+}
+.blob-b {
+  bottom: -24%;
+  right: 16%;
+  width: 36rem;
+  height: 36rem;
+  background: rgba(124, 143, 111, 0.13);
+  animation: drift-b 26s ease-in-out infinite alternate;
+}
+
+.speck {
+  position: absolute;
+  border-radius: 9999px;
+  opacity: 0;
+  animation: rise linear infinite;
+}
+.speck-gold {
+  background: rgba(201, 162, 39, 0.55);
+  box-shadow: 0 0 10px 1px rgba(201, 162, 39, 0.3);
+}
+.speck-sage {
+  background: rgba(124, 143, 111, 0.5);
+  box-shadow: 0 0 8px 1px rgba(124, 143, 111, 0.28);
+}
+.speck-plum {
+  background: rgba(138, 95, 123, 0.4);
+  box-shadow: 0 0 8px 1px rgba(138, 95, 123, 0.25);
+}
+
+@keyframes drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(4rem, 2.5rem, 0) scale(1.08); }
+}
+@keyframes drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.05); }
+  to { transform: translate3d(-3rem, -2.5rem, 0) scale(1); }
+}
+/* Ambient motion budget: one slow rise per speck, 14-24s periods. */
+@keyframes rise {
+  0% { transform: translate3d(0, 14vh, 0); opacity: 0; }
+  12% { opacity: var(--speck-o, 0.55); }
+  80% { opacity: var(--speck-o, 0.55); }
+  100% { transform: translate3d(1.5rem, -20vh, 0); opacity: 0; }
+}
+
+/* Calm variant: same structure, quieter — for form pages. */
+.atmosphere-calm .glow-sun { opacity: 0.5; }
+.atmosphere-calm .blob { opacity: 0.55; }
+.atmosphere-calm .speck { --speck-o: 0.3; }
+
+/* Soft scrim that keeps hero copy legible over the glow. */
+.hero-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(253, 251, 247, 0.88) 0%,
+    rgba(253, 251, 247, 0.55) 34%,
+    transparent 62%
+  );
+}
+
+/* Gentle hover lift for cards. */
+.lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -20px rgba(52, 27, 48, 0.28);
+}
+
+/* Reveal-on-scroll (IntersectionObserver adds .is-visible). */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blob,
+  .speck {
+    animation: none !important;
+  }
+  .speck {
+    opacity: 0.22;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .lift,
+  .lift:hover {
+    transform: none;
+    transition: none;
+  }
+}
+
 /* Print: hide app chrome, show the report cleanly */
 @media print {
   .no-print {
